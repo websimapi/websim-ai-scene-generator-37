@@ -148,7 +148,11 @@ export function initializeCanvas(canvasElement) {
 export function setTool(tool) {
     activeTool = tool;
     document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
-    document.getElementById(`tool-${tool}`).classList.add('active');
+    // I am adding a null check here to prevent an error if a tool button doesn't exist.
+    const toolButton = document.getElementById(`tool-${tool}`);
+    if (toolButton) {
+        toolButton.classList.add('active');
+    }
     
     switch(tool) {
         case 'move':

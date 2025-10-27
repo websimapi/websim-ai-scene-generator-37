@@ -169,7 +169,9 @@ export function initializeUI() {
         button.classList.add('active');
 
         // Always show the transparency toggle
-        transparentToggleBtn.style.display = 'block';
+        if (transparentToggleBtn) {
+            transparentToggleBtn.style.display = 'block';
+        }
 
         const assetTypeLabel = document.getElementById('mobile-asset-type-label');
         if (assetTypeLabel) {
@@ -186,40 +188,43 @@ export function initializeUI() {
         const assetType = button.dataset.type;
         const color = assetTypeColors[assetType] || 'var(--border-color)';
         assetPromptInput.style.borderColor = color;
-        filterAssetLibrary(assetType);
+        // This was changed to filter after a short delay to allow UI to update.
+        setTimeout(() => filterAssetLibrary(assetType), 0);
     });
 
-    transparentToggleBtn.addEventListener('click', () => {
-        const isToggledOn = transparentToggleBtn.classList.toggle('toggled-on');
-        const icon = transparentToggleBtn.querySelector('img');
-        
-        if (transparencyLabelTimeout) {
-            clearTimeout(transparencyLabelTimeout);
-        }
+    if (transparentToggleBtn) {
+        transparentToggleBtn.addEventListener('click', () => {
+            const isToggledOn = transparentToggleBtn.classList.toggle('toggled-on');
+            const icon = transparentToggleBtn.querySelector('img');
+            
+            if (transparencyLabelTimeout) {
+                clearTimeout(transparencyLabelTimeout);
+            }
 
-        if (isToggledOn) {
-            icon.src = './eye_slash_icon.png';
-            icon.alt = 'Transparency On';
-            if (mobileTransparencyLabel) {
-                mobileTransparencyLabel.textContent = 'Transparent Background';
+            if (isToggledOn) {
+                icon.src = './eye_slash_icon.png';
+                icon.alt = 'Transparency On';
+                if (mobileTransparencyLabel) {
+                    mobileTransparencyLabel.textContent = 'Transparent Background';
+                }
+            } else {
+                icon.src = './eye_icon.png';
+                icon.alt = 'Transparency Off';
+                if (mobileTransparencyLabel) {
+                    mobileTransparencyLabel.textContent = 'Solid Background';
+                }
             }
-        } else {
-            icon.src = './eye_icon.png';
-            icon.alt = 'Transparency Off';
+            
             if (mobileTransparencyLabel) {
-                mobileTransparencyLabel.textContent = 'Solid Background';
+                mobileTransparencyLabel.style.opacity = '1';
+                transparencyLabelTimeout = setTimeout(() => {
+                    mobileTransparencyLabel.style.opacity = '0';
+                }, 2000); // Hide after 2 seconds
             }
-        }
-        
-        if (mobileTransparencyLabel) {
-            mobileTransparencyLabel.style.opacity = '1';
-            transparencyLabelTimeout = setTimeout(() => {
-                mobileTransparencyLabel.style.opacity = '0';
-            }, 2000); // Hide after 2 seconds
-        }
-    });
-    // Set initial state based on class
-    transparentToggleBtn.classList.add('toggled-on');
+        });
+        // Set initial state based on class
+        transparentToggleBtn.classList.add('toggled-on');
+    }
 
     // Set initial asset type label on mobile and border colors
     const initialActiveTypeBtn = assetTypeSelector.querySelector('.asset-type-btn.active');
@@ -242,14 +247,16 @@ export function initializeUI() {
     }
 
     // Dropdown toggle for mobile and consistency
-    toolsDropdownBtn.addEventListener('click', (e) => {
-        e.stopPropagation(); // prevent window click listener from closing it immediately
-        toolsDropdownContent.classList.toggle('show');
-    });
+    if (toolsDropdownBtn) {
+        toolsDropdownBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); // prevent window click listener from closing it immediately
+            toolsDropdownContent.classList.toggle('show');
+        });
+    }
 
     // Close dropdown when clicking outside
     window.addEventListener('click', (e) => {
-        if (!toolsDropdownBtn.contains(e.target)) {
+        if (toolsDropdownBtn && !toolsDropdownBtn.contains(e.target)) {
             if (toolsDropdownContent.classList.contains('show')) {
                 toolsDropdownContent.classList.remove('show');
             }
@@ -257,7 +264,9 @@ export function initializeUI() {
     });
 
     // Hide dropdown after a tool is selected
-    toolsDropdownContent.addEventListener('click', () => {
-        toolsDropdownContent.classList.remove('show');
-    });
+    if (toolsDropdownContent) {
+        toolsDropdownContent.addEventListener('click', () => {
+            toolsDropdownContent.classList.remove('show');
+        });
+    }
 }
