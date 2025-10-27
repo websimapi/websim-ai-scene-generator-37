@@ -122,7 +122,7 @@ export function initializeCanvas(canvasElement) {
 
     canvas.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mouseup', onMouseUp);
-    canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('mousemove', onMouseDown);
     canvas.addEventListener('click', onClick);
     canvas.addEventListener('dragover', onDragOver);
     canvas.addEventListener('drop', onDrop);
@@ -196,17 +196,19 @@ export function redrawCanvas() {
     if (sceneState.backgrounds.length > 0 && backgroundImages.length !== sceneState.backgrounds.length) {
         backgroundImages = [];
         sceneState.backgrounds.forEach(bgUrl => {
+            if (!bgUrl) return; // Skip if URL is invalid
             const img = new Image();
             img.crossOrigin = "anonymous";
             img.src = bgUrl;
             img.onload = () => redrawCanvas();
+            img.onerror = () => console.error(`Failed to load background image: ${bgUrl}`);
             backgroundImages.push(img);
         });
     }
 
     if (backgroundImages.length > 0) {
         backgroundImages.forEach(bgImg => {
-            if (bgImg.complete) {
+            if (bgImg.complete && bgImg.naturalWidth > 0) {
                 ctx.drawImage(bgImg, 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
             }
         });
@@ -219,9 +221,10 @@ export function redrawCanvas() {
             assetImages[asset.id].crossOrigin = "anonymous";
             assetImages[asset.id].src = asset.url;
             assetImages[asset.id].onload = () => redrawCanvas();
+            assetImages[asset.id].onerror = () => console.error(`Failed to load asset image for asset ${asset.id}: ${asset.url}`);
         }
         const img = assetImages[asset.id];
-        if (img && img.complete) {
+        if (img && img.complete && img.naturalWidth > 0) {
             ctx.drawImage(img, asset.x, asset.y, asset.width, asset.height);
 
             // Draw selection box if selected, using the asset type's color
